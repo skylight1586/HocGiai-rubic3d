@@ -199,6 +199,15 @@
       color: #94a3b8;
       margin-bottom: 6px;
     }
+    .goal-status {
+      font-size: 11.5px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      margin-bottom: 7px;
+      color: #cbd5e1;
+    }
     .move-grid {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -215,7 +224,7 @@
       <div class="brand-badge">3D</div>
       <div>
         <h1>Rubik AI Coach</h1>
-        <span id="appVersionLabel">v1.0.4 • Trợ lý học Rubik 3x3</span>
+        <span id="appVersionLabel">v1.0.5 • Trợ lý học Rubik 3x3</span>
       </div>
     </div>
     <div class="header-actions">
@@ -257,11 +266,12 @@
       <div id="tab-lessons" class="tab-content">
         <div class="card" style="margin-bottom:8px;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong id="lessonTitle" style="color:#38bdf8; font-size:13.5px;">Bước 1: Hoa Cúc Trắng (Daisy)</strong>
-            <span id="lessonBadge" style="font-size:11px; color:#94a3b8;">1 / 7</span>
+            <strong id="lessonTitle" style="color:#38bdf8; font-size:13.5px;"></strong>
+            <span id="lessonBadge" style="font-size:11px; color:#94a3b8;"></span>
           </div>
           <p id="lessonDesc" style="font-size:12px; color:#cbd5e1; margin-top:5px; line-height:1.45;"></p>
           <div class="algo-box" id="lessonAlgo"></div>
+          <div class="goal-status" id="goalCheckBox">Mục tiêu bài học: Đang kiểm tra...</div>
           <div class="rhythm-meta">
             <span id="rhythmProgress">Nhịp: 0 / 0</span>
             <span id="rhythmHint" style="color:#38bdf8;"></span>
@@ -311,7 +321,7 @@
   <script src="/components/sound-engine.js"></script>
 
   <script>
-    const CURRENT_VERSION = "1.0.4";
+    const CURRENT_VERSION = "1.0.5";
     let newWorker = null;
 
     if ('serviceWorker' in navigator) {
@@ -422,6 +432,7 @@
     dirLight.position.set(6, 10, 7);
     scene.add(dirLight);
 
+    // Mặt chuẩn: U (+Y) = Vàng, D (-Y) = Trắng, F (+Z) = Xanh lá, B (-Z) = Xanh dương, R (+X) = Đỏ, L (-X) = Cam
     const FACE_COLORS = {
       R: '#ef4444',
       L: '#f97316',
@@ -450,6 +461,16 @@
       Object.entries(FACE_COLORS).map(([k, v]) => [k, makeStickerTexture(v)])
     );
 
+    // Thứ tự mặt trên BoxGeometry: [+X (R), -X (L), +Y (U), -Y (D), +Z (F), -Z (B)]
+    const NORMALS = [
+      new THREE.Vector3(1, 0, 0),
+      new THREE.Vector3(-1, 0, 0),
+      new THREE.Vector3(0, 1, 0),
+      new THREE.Vector3(0, -1, 0),
+      new THREE.Vector3(0, 0, 1),
+      new THREE.Vector3(0, 0, -1)
+    ];
+
     let cubies = [];
     const pivot = new THREE.Group();
     scene.add(pivot);
@@ -477,6 +498,7 @@
             mesh.quaternion.identity();
             mesh.userData.homePos = new THREE.Vector3(x, y, z);
             mesh.userData.homeQuat = new THREE.Quaternion();
+            mesh.userData.faceCodes = faceCodes;
             scene.add(mesh);
             cubies.push(mesh);
           }
@@ -484,6 +506,146 @@
       }
     }
     buildCube();
+
+    // Đọc màu sticker thực tế đang hướng về phía mặt thế giới (+X, -X, +Y, -Y, +Z, -Z)
+    function getWorldFaceColor(cubie, worldDir) {
+      let bestIdx = 0;
+      let bestDot = -Infinity;
+      for (let i = 0; i < 6; i++) {
+        const n = NORMALS[i].clone().applyQuaternion(cubie.quaternion);
+        const dot = n.dot(worldDir);
+        if (dot > bestDot) {
+          bestDot = dot;
+          bestIdx = i;
+        }
+      }
+      return cubie.userData.faceCodes[bestIdx];
+    }
+
+    function findCubieAt(x, y, z) {
+      return cubies.find(c =>
+        Math.round(c.position.x) === x &&
+        Math.round(c.position.y) === y &&
+        Math.round(c.position.z) === z
+      );
+    }
+
+    function isWholeCubeSolved() {
+      return cubies.every(c =>
+        c.position.distanceTo(c.userData.homePos) < 0.05 &&
+        Math.abs(c.quaternion.angleTo(c.userData.homeQuat)) < 0.05
+      );
+    }
+
+    // Kiểm tra mục tiêu thực sự của từng bước trong lộ trình 7 bước LBL
+    function evaluateLessonGoal(stepIdx) {
+      const UP = new THREE.Vector3(0, 1, 0);
+      const DN = new THREE.Vector3(0, -1, 0);
+      const FR = new THREE.Vector3(0, 0, 1);
+      const BK = new THREE.Vector3(0, 0, -1);
+      const RT = new THREE.Vector3(1, 0, 0);
+      const LT = new THREE.Vector3(-1, 0, 0);
+
+      // 4 viên cạnh trên mặt U (+Y): (0,1,1), (0,1,-1), (1,1,0), (-1,1,0)
+      const uEdges = [
+        findCubieAt(0, 1, 1),
+        findCubieAt(0, 1, -1),
+        findCubieAt(1, 1, 0),
+        findCubieAt(-1, 1, 0)
+      ];
+      const whitePetalCount = uEdges.filter(c => c && getWorldFaceColor(c, UP) === 'D').length;
+
+      // 4 viên cạnh dưới mặt D (-Y): (0,-1,1), (0,-1,-1), (1,-1,0), (-1,-1,0)
+      const dEdgesSpec = [
+        { pos: [0, -1, 1], sideDir: FR, sideCol: 'F' },
+        { pos: [0, -1, -1], sideDir: BK, sideCol: 'B' },
+        { pos: [1, -1, 0], sideDir: RT, sideCol: 'R' },
+        { pos: [-1, -1, 0], sideDir: LT, sideCol: 'L' }
+      ];
+      const crossMatchedCount = dEdgesSpec.filter(s => {
+        const c = findCubieAt(s.pos[0], s.pos[1], s.pos[2]);
+        return c && getWorldFaceColor(c, DN) === 'D' && getWorldFaceColor(c, s.sideDir) === s.sideCol;
+      }).length;
+
+      // 4 viên góc tầng 1 (y = -1): (1,-1,1), (-1,-1,1), (1,-1,-1), (-1,-1,-1)
+      const dCornersSpec = [
+        { pos: [1, -1, 1], d1: FR, c1: 'F', d2: RT, c2: 'R' },
+        { pos: [-1, -1, 1], d1: FR, c1: 'F', d2: LT, c2: 'L' },
+        { pos: [1, -1, -1], d1: BK, c1: 'B', d2: RT, c2: 'R' },
+        { pos: [-1, -1, -1], d1: BK, c1: 'B', d2: LT, c2: 'L' }
+      ];
+      const layer1CornersSolved = dCornersSpec.filter(s => {
+        const c = findCubieAt(s.pos[0], s.pos[1], s.pos[2]);
+        return c &&
+          getWorldFaceColor(c, DN) === 'D' &&
+          getWorldFaceColor(c, s.d1) === s.c1 &&
+          getWorldFaceColor(c, s.d2) === s.c2;
+      }).length;
+
+      // 4 viên cạnh tầng 2 (y = 0): (1,0,1), (-1,0,1), (1,0,-1), (-1,0,-1)
+      const midEdgesSpec = [
+        { pos: [1, 0, 1], d1: FR, c1: 'F', d2: RT, c2: 'R' },
+        { pos: [-1, 0, 1], d1: FR, c1: 'F', d2: LT, c2: 'L' },
+        { pos: [1, 0, -1], d1: BK, c1: 'B', d2: RT, c2: 'R' },
+        { pos: [-1, 0, -1], d1: BK, c1: 'B', d2: LT, c2: 'L' }
+      ];
+      const layer2EdgesSolved = midEdgesSpec.filter(s => {
+        const c = findCubieAt(s.pos[0], s.pos[1], s.pos[2]);
+        return c &&
+          getWorldFaceColor(c, s.d1) === s.c1 &&
+          getWorldFaceColor(c, s.d2) === s.c2;
+      }).length;
+
+      const yellowTopEdges = uEdges.filter(c => c && getWorldFaceColor(c, UP) === 'U').length;
+      const uCorners = [
+        findCubieAt(1, 1, 1),
+        findCubieAt(-1, 1, 1),
+        findCubieAt(1, 1, -1),
+        findCubieAt(-1, 1, -1)
+      ];
+      const yellowTopCorners = uCorners.filter(c => c && getWorldFaceColor(c, UP) === 'U').length;
+
+      if (stepIdx === 0) {
+        return {
+          done: whitePetalCount === 4,
+          text: `Hoa cúc trắng trên mặt Vàng (U): ${whitePetalCount}/4 cánh trắng`
+        };
+      }
+      if (stepIdx === 1) {
+        return {
+          done: crossMatchedCount === 4,
+          text: `Chữ thập trắng đáy (D) khớp tâm bên: ${crossMatchedCount}/4 cạnh`
+        };
+      }
+      if (stepIdx === 2) {
+        return {
+          done: crossMatchedCount === 4 && layer1CornersSolved === 4,
+          text: `Tầng 1 hoàn chỉnh (chữ thập + góc): ${layer1CornersSolved}/4 góc khớp màu`
+        };
+      }
+      if (stepIdx === 3) {
+        return {
+          done: layer2EdgesSolved === 4,
+          text: `Cạnh tầng 2 vào đúng rãnh: ${layer2EdgesSolved}/4 cạnh giữa khớp màu`
+        };
+      }
+      if (stepIdx === 4) {
+        return {
+          done: yellowTopEdges === 4,
+          text: `Chữ thập vàng mặt trên (U): ${yellowTopEdges}/4 cạnh vàng hướng lên`
+        };
+      }
+      if (stepIdx === 5) {
+        return {
+          done: yellowTopCorners >= 3,
+          text: `Góc mặt trên (U) hướng vàng: ${yellowTopCorners}/4 góc vàng`
+        };
+      }
+      return {
+        done: isWholeCubeSolved(),
+        text: isWholeCubeSolved() ? 'Toàn bộ khối Rubik đã hoàn chỉnh ✓' : 'Đang lật góc & hoàn thiện toàn khối'
+      };
+    }
 
     const ringGeo = new THREE.RingGeometry(1.45, 1.62, 36);
     const ringMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0 });
@@ -556,12 +718,17 @@
       btnPlayStep.disabled = isSettingUpDemo;
     }
 
+    function refreshGoalBox() {
+      const g = evaluateLessonGoal(currentLesson);
+      const el = document.getElementById('goalCheckBox');
+      el.innerHTML = g.done
+        ? `<span style="color:#4ade80; font-weight:700;">✓ Đạt mục tiêu:</span> ${g.text}`
+        : `<span style="color:#fbbf24; font-weight:700;">• Mục tiêu:</span> ${g.text}`;
+    }
+
     function updateHud() {
       document.getElementById('moveCount').textContent = userMoveHistory.length;
-      const solved = cubies.every(c =>
-        c.position.distanceTo(c.userData.homePos) < 0.05 &&
-        Math.abs(c.quaternion.angleTo(c.userData.homeQuat)) < 0.05
-      );
+      const solved = isWholeCubeSolved();
       const statusEl = document.getElementById('cubeStatus');
       statusEl.textContent = solved ? 'Đã hoàn thành ✓' : 'Đang luyện tập';
       statusEl.style.color = solved ? '#4ade80' : '#fbbf24';
@@ -575,6 +742,7 @@
 
       const inv = [...userMoveHistory].reverse().map(invertMove);
       document.getElementById('aiQueueBox').textContent = inv.length ? inv.join(' ') : 'Khối Rubik đã hoàn thành!';
+      refreshGoalBox();
     }
 
     function queueMoves(moves, recordHistory = true, speed = 220, onDone = null) {
@@ -649,25 +817,26 @@
       requestAnimationFrame(stepAnim);
     }
 
+    // 7 bước học LBL với công thức & thế cờ mẫu thực tế cho từng bước
     const LESSONS = [
       {
         title: "Bước 1: Hoa Cúc Trắng (Daisy)",
-        desc: "Đưa 4 viên cạnh có mặt Trắng lên xung quanh tâm Vàng ở mặt trên (U). Bấm 'Xếp thế cờ mẫu' rồi 'Chạy từng nhịp' để thực hành.",
+        desc: "Đưa các viên cạnh có mặt Trắng lên quanh tâm Vàng ở mặt trên (U).",
         algo: ["F'", "U'", "R", "U"]
       },
       {
         title: "Bước 2: Chữ Thập Trắng (White Cross)",
-        desc: "Căn màu cạnh Trắng trùng với tâm mặt bên rồi xoay 180° (F2 / R2) để đưa viên Trắng xuống đáy (D).",
+        desc: "Căn khớp màu cạnh bên rồi xoay 180° để hạ chữ thập Trắng xuống đáy (D).",
         algo: ["F2", "R2", "B2", "L2"]
       },
       {
         title: "Bước 3: Hoàn Thiện Tầng 1 (R U R' U')",
-        desc: "Dùng công thức Tay Phải (R U R' U') để đưa viên góc vào đúng vị trí tầng 1.",
+        desc: "Dùng công thức Tay Phải (R U R' U') để lắp viên góc vào tầng 1.",
         algo: ["R", "U", "R'", "U'"]
       },
       {
         title: "Bước 4: Giải Tầng 2 (Cạnh Giữa)",
-        desc: "Thực hiện chuỗi đưa cạnh giữa vào đúng rãnh giữa tầng 1 và tầng 3.",
+        desc: "Thực hiện chuỗi đưa cạnh giữa vào đúng rãnh tầng 2.",
         algo: ["U", "R", "U'", "R'", "U'", "F'", "U", "F"]
       },
       {
@@ -724,6 +893,7 @@
       document.getElementById('lessonDesc').textContent = l.desc;
       document.getElementById('lessonAlgo').textContent = l.algo.join(' ');
       updateRhythmUi();
+      refreshGoalBox();
       renderLessons();
     }
     selectLesson(0);

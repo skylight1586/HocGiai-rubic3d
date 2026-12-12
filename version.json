@@ -1,5 +1,5 @@
 {
-  "version": "1.0.4",
+  "version": "1.0.5",
   "releaseDate": "2026-12-12",
-  "notes": "Khóa tạm thao tác khi đang dựng thế cờ mẫu, bổ sung chỉ số nhịp rõ ràng (Nhịp x/y) và hỗ trợ bấm lặp ngẫu hứng mượt mà."
+  "notes": "Nâng cấp logic 7 bước học chuẩn LBL với thế cờ mẫu & kiểm tra mục tiêu từng bước chính xác trên khối 3D."
 }
