@@ -1,5 +1,5 @@
 {
-  "version": "1.0.3",
+  "version": "1.0.4",
   "releaseDate": "2026-12-12",
-  "notes": "Khắc phục hoàn toàn tỷ lệ khung hình 3D chống méo khối, tách thành phần hỏi cài app lần đầu và bổ sung hiệu ứng âm thanh cơ học."
+  "notes": "Khóa tạm thao tác khi đang dựng thế cờ mẫu, bổ sung chỉ số nhịp rõ ràng (Nhịp x/y) và hỗ trợ bấm lặp ngẫu hứng mượt mà."
 }

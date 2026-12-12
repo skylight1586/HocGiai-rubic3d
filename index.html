@@ -102,7 +102,6 @@
       .workspace { flex-direction: row; }
     }
 
-    /* KHÔNG ép width/height 100% bằng CSS lên <canvas> để tránh méo tỷ lệ 1:1 của khối Rubik */
     #canvasWrap {
       flex: 1 1 auto;
       position: relative;
@@ -192,6 +191,14 @@
       margin: 7px 0;
       text-align: center;
     }
+    .rhythm-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
     .move-grid {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -208,7 +215,7 @@
       <div class="brand-badge">3D</div>
       <div>
         <h1>Rubik AI Coach</h1>
-        <span id="appVersionLabel">v1.0.3 • Trợ lý học Rubik 3x3</span>
+        <span id="appVersionLabel">v1.0.4 • Trợ lý học Rubik 3x3</span>
       </div>
     </div>
     <div class="header-actions">
@@ -255,6 +262,10 @@
           </div>
           <p id="lessonDesc" style="font-size:12px; color:#cbd5e1; margin-top:5px; line-height:1.45;"></p>
           <div class="algo-box" id="lessonAlgo"></div>
+          <div class="rhythm-meta">
+            <span id="rhythmProgress">Nhịp: 0 / 0</span>
+            <span id="rhythmHint" style="color:#38bdf8;"></span>
+          </div>
           <div class="row-btns">
             <button id="btnDemoSetup" class="primary">🎯 Xếp thế cờ mẫu</button>
             <button id="btnPlayStep" class="success">▶ Chạy từng nhịp</button>
@@ -296,13 +307,11 @@
     <button id="btnApplyUpdate" class="success" style="flex-shrink:0;">Cập nhật ngay</button>
   </div>
 
-  <!-- Nạp các thành phần độc lập: Hỏi cài app lần đầu & Bộ âm thanh cơ học -->
   <script src="/components/install-prompt.js"></script>
   <script src="/components/sound-engine.js"></script>
 
   <script>
-    // ================= 1. SERVICE WORKER & AUTO-UPDATE =================
-    const CURRENT_VERSION = "1.0.3";
+    const CURRENT_VERSION = "1.0.4";
     let newWorker = null;
 
     if ('serviceWorker' in navigator) {
@@ -364,7 +373,6 @@
       }
     };
 
-    // Nút bật/tắt âm thanh trên thanh tiêu đề
     const btnSoundToggle = document.getElementById('btnSoundToggle');
     function refreshSoundIcon() {
       if (!window.RubikSound) return;
@@ -378,7 +386,6 @@
       }
     };
 
-    // ================= 2. 3D RUBIK ENGINE (ASPECT-LOCKED + QUATERNION) =================
     const wrap = document.getElementById('canvasWrap');
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
@@ -395,7 +402,6 @@
     controls.minDistance = 5.2;
     controls.maxDistance = 13;
 
-    // Đồng bộ kích thước thật của Renderer & Camera mỗi khi khung #canvasWrap thay đổi kích thước
     function syncViewportSize() {
       const rect = wrap.getBoundingClientRect();
       const w = Math.max(1, Math.floor(rect.width));
@@ -417,12 +423,12 @@
     scene.add(dirLight);
 
     const FACE_COLORS = {
-      R: '#ef4444', // Đỏ (Phải +X)
-      L: '#f97316', // Cam (Trái -X)
-      U: '#facc15', // Vàng (Trên +Y)
-      D: '#ffffff', // Trắng (Dưới -Y)
-      F: '#22c55e', // Xanh lá (Trước +Z)
-      B: '#3b82f6', // Xanh dương (Sau -Z)
+      R: '#ef4444',
+      L: '#f97316',
+      U: '#facc15',
+      D: '#ffffff',
+      F: '#22c55e',
+      B: '#3b82f6',
       IN: '#111827'
     };
 
@@ -538,8 +544,17 @@
 
     let userMoveHistory = [];
     let isAnimating = false;
+    let isSettingUpDemo = false;
     let moveQueue = [];
     let wasPracticing = false;
+
+    const btnDemoSetup = document.getElementById('btnDemoSetup');
+    const btnPlayStep = document.getElementById('btnPlayStep');
+
+    function refreshActionLocks() {
+      btnDemoSetup.disabled = isSettingUpDemo;
+      btnPlayStep.disabled = isSettingUpDemo;
+    }
 
     function updateHud() {
       document.getElementById('moveCount').textContent = userMoveHistory.length;
@@ -634,7 +649,6 @@
       requestAnimationFrame(stepAnim);
     }
 
-    // ================= 3. LỘ TRÌNH 7 BƯỚC LBL =================
     const LESSONS = [
       {
         title: "Bước 1: Hoa Cúc Trắng (Daisy)",
@@ -676,6 +690,16 @@
     let currentLesson = 0;
     let demoStepIdx = 0;
 
+    function updateRhythmUi() {
+      const seq = LESSONS[currentLesson].algo;
+      document.getElementById('rhythmProgress').textContent = `Nhịp: ${demoStepIdx} / ${seq.length}`;
+      if (demoStepIdx < seq.length) {
+        document.getElementById('rhythmHint').textContent = `Tiếp theo: ${seq[demoStepIdx]}`;
+      } else {
+        document.getElementById('rhythmHint').textContent = `Đã hoàn tất chuỗi`;
+      }
+    }
+
     function renderLessons() {
       const list = document.getElementById('stepList');
       list.innerHTML = '';
@@ -699,49 +723,61 @@
       document.getElementById('lessonBadge').textContent = `${idx + 1} / ${LESSONS.length}`;
       document.getElementById('lessonDesc').textContent = l.desc;
       document.getElementById('lessonAlgo').textContent = l.algo.join(' ');
+      updateRhythmUi();
       renderLessons();
     }
     selectLesson(0);
 
-    document.getElementById('btnDemoSetup').onclick = () => {
+    btnDemoSetup.onclick = () => {
       if (window.RubikSound) window.RubikSound.playClick();
       moveQueue = [];
       isAnimating = false;
+      isSettingUpDemo = true;
+      refreshActionLocks();
       buildCube();
       userMoveHistory = [];
       demoStepIdx = 0;
+      updateRhythmUi();
       const l = LESSONS[currentLesson];
       const setupSeq = [...l.algo].reverse().map(invertMove);
       queueMoves(setupSeq, true, 120, () => {
         userMoveHistory = [];
+        isSettingUpDemo = false;
+        refreshActionLocks();
         updateHud();
         document.getElementById('coachMsg').innerHTML =
           `<strong>Đã dựng thế cờ mẫu!</strong> Công thức giải: <code>${l.algo.join(' ')}</code>. Bấm <em>"Chạy từng nhịp"</em>.`;
       });
     };
 
-    document.getElementById('btnPlayStep').onclick = () => {
+    btnPlayStep.onclick = () => {
+      if (isSettingUpDemo) return;
       const seq = LESSONS[currentLesson].algo;
       if (demoStepIdx >= seq.length) {
         if (window.RubikSound) window.RubikSound.playClick();
+        demoStepIdx = 0;
+        updateRhythmUi();
         document.getElementById('coachMsg').innerHTML =
-          `<strong>Đã chạy hết chuỗi của bài này!</strong> Bấm <em>"Xếp thế cờ mẫu"</em> để tập lại từ đầu.`;
+          `<strong>Đã chạy hết chuỗi!</strong> Đặt lại nhịp về <code>0/${seq.length}</code> — bấm tiếp để chạy lại từ đầu hoặc bấm <em>"Xếp thế cờ mẫu"</em>.`;
         return;
       }
       const m = seq[demoStepIdx];
       demoStepIdx++;
+      updateRhythmUi();
       queueMoves([m], true, 280);
     };
 
-    // ================= 4. CONTROLS & AI ASSISTANT =================
     document.getElementById('btnReset').onclick = () => {
       if (window.RubikSound) window.RubikSound.playClick();
       moveQueue = [];
       isAnimating = false;
+      isSettingUpDemo = false;
       wasPracticing = false;
+      refreshActionLocks();
       buildCube();
       userMoveHistory = [];
       demoStepIdx = 0;
+      updateRhythmUi();
       updateHud();
       document.getElementById('coachMsg').innerHTML = `<strong>Đã xếp lại khối Rubik hoàn chỉnh!</strong>`;
     };
@@ -755,6 +791,8 @@
         while (scr.length && scr[scr.length - 1][0] === pick[0]);
         scr.push(pick);
       }
+      demoStepIdx = 0;
+      updateRhythmUi();
       queueMoves(scr, true, 95);
     };
 
