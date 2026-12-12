@@ -1,7 +1,7 @@
 {
-  "name": "Rubik AI Coach 3D - Học Giải Rubik Thông Minh",
+  "name": "Rubik AI Coach 3D - Học Giải Rubik Cho Người Mới",
   "short_name": "Rubik 3D AI",
-  "description": "Ứng dụng 3D tương tác thông minh dạy giải khối Rubik 3x3 từng bước cho người mới bắt đầu.",
+  "description": "Ứng dụng 3D tương tác dạy giải khối Rubik 3x3 từng bước dễ hiểu cho người mới bắt đầu.",
   "start_url": "/index.html",
   "scope": "/",
   "display": "standalone",

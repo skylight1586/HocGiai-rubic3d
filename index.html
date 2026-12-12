@@ -9,13 +9,13 @@
   <meta name="apple-mobile-web-app-title" content="Rubik 3D AI" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-  <title>Rubik AI Coach 3D — Học Giải Rubik Thông Minh</title>
+  <title>Rubik AI Coach 3D — Học Giải Rubik Cho Người Mới</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <style>
     :root {
       --bg: #0f172a;
-      --panel: rgba(30, 41, 59, 0.94);
+      --panel: #162033;
       --border: rgba(148, 163, 184, 0.22);
       --accent: #38bdf8;
       --accent2: #22c55e;
@@ -38,7 +38,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 9px 12px;
-      background: var(--panel);
+      background: rgba(30, 41, 59, 0.96);
       border-bottom: 1px solid var(--border);
       z-index: 20;
       flex-shrink: 0;
@@ -54,10 +54,10 @@
     .header-actions { display: flex; gap: 5px; align-items: center; }
     button {
       border: 1px solid var(--border);
-      background: rgba(51, 65, 85, 0.78);
+      background: rgba(51, 65, 85, 0.85);
       color: var(--text);
-      padding: 6px 10px;
-      border-radius: 9px;
+      padding: 7px 10px;
+      border-radius: 10px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -105,7 +105,7 @@
     #canvasWrap {
       flex: 1 1 auto;
       position: relative;
-      min-height: 220px;
+      min-height: 210px;
       overflow: hidden;
       z-index: 1;
       display: flex;
@@ -128,13 +128,13 @@
       gap: 8px;
     }
     .hud-pill {
-      background: rgba(15, 23, 42, 0.84);
+      background: rgba(15, 23, 42, 0.86);
       backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       padding: 7px 11px;
       border-radius: 11px;
       font-size: 11.5px;
-      max-width: 72%;
+      max-width: 74%;
       line-height: 1.4;
     }
     .hud-pill strong { color: var(--accent); }
@@ -142,19 +142,19 @@
     .side-panel {
       position: relative;
       z-index: 15;
-      background: #162033;
+      background: var(--panel);
       border-top: 1px solid var(--border);
       padding: 11px 13px 15px;
       display: flex;
       flex-direction: column;
       gap: 9px;
       flex: 0 0 auto;
-      max-height: 50dvh;
+      max-height: 52dvh;
       overflow-y: auto;
     }
     @media (min-width: 900px) {
       .side-panel {
-        width: 400px;
+        width: 410px;
         max-height: none;
         border-top: none;
         border-left: 1px solid var(--border);
@@ -164,12 +164,39 @@
     .tab-btn.active { background: #0284c7; border-color: #38bdf8; }
 
     .card {
-      background: rgba(15, 23, 42, 0.68);
+      background: rgba(15, 23, 42, 0.72);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px;
+      padding: 11px;
     }
-    .step-list { display: flex; flex-direction: column; gap: 6px; }
+    .intro-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+    .color-chips {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 11.5px;
+    }
+    .dot { width: 13px; height: 13px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.3); flex-shrink: 0; }
+
+    .step-list { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
     .step-item {
       display: flex; align-items: center; justify-content: space-between;
       padding: 8px 10px; border-radius: 9px;
@@ -178,19 +205,17 @@
       cursor: pointer; font-size: 12.5px;
     }
     .step-item.active { border-color: var(--accent); background: rgba(2, 132, 199, 0.22); }
-    .algo-box {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    .plain-move-box {
       background: #020617;
       border: 1px solid #334155;
-      padding: 7px 10px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #38bdf8;
-      letter-spacing: 1px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      color: #f8fafc;
       margin: 7px 0;
-      text-align: center;
+      line-height: 1.45;
     }
+    .plain-move-box strong { color: #38bdf8; }
     .rhythm-meta {
       display: flex;
       justify-content: space-between;
@@ -201,19 +226,13 @@
     }
     .goal-status {
       font-size: 11.5px;
-      padding: 5px 8px;
+      padding: 6px 8px;
       border-radius: 8px;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       border: 1px solid rgba(148, 163, 184, 0.2);
       margin-bottom: 7px;
       color: #cbd5e1;
     }
-    .move-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 5px;
-    }
-    .move-grid button { padding: 8px 0; font-family: monospace; font-size: 13px; }
     .row-btns { display: flex; gap: 6px; flex-wrap: wrap; }
     .row-btns button { flex: 1; }
   </style>
@@ -224,13 +243,12 @@
       <div class="brand-badge">3D</div>
       <div>
         <h1>Rubik AI Coach</h1>
-        <span id="appVersionLabel">v1.0.5 • Trợ lý học Rubik 3x3</span>
+        <span id="appVersionLabel">v1.1.0 • Dễ hiểu cho người mới</span>
       </div>
     </div>
     <div class="header-actions">
       <button id="btnSoundToggle" title="Bật/Tắt âm thanh">🔊</button>
       <button id="btnInstallHeader" class="primary" style="display:none;">📲 Cài App</button>
-      <button id="btnScramble" class="warn">🔀 Trộn</button>
       <button id="btnReset">↺ Xếp lại</button>
     </div>
   </header>
@@ -247,10 +265,10 @@
     <div id="canvasWrap">
       <div id="hintHud">
         <div class="hud-pill" id="coachMsg">
-          <strong>Huấn luyện viên AI:</strong> Kéo nền trống để xoay góc nhìn 360°. Chọn bài học bên dưới để bắt đầu!
+          <strong>Thầy hướng dẫn:</strong> Dùng ngón tay hoặc chuột kéo vùng trống để nhìn quanh khối 3D. Mới bắt đầu cứ xem mục <em>Làm Quen</em> trước nhé!
         </div>
         <div class="hud-pill" style="text-align:right;">
-          <div>Số bước: <strong id="moveCount">0</strong></div>
+          <div>Đã xoay: <strong id="moveCount">0</strong></div>
           <div id="cubeStatus" style="color:#4ade80; font-weight:700;">Đã hoàn thành</div>
         </div>
       </div>
@@ -258,52 +276,69 @@
 
     <div class="side-panel">
       <div class="tabs">
-        <button class="tab-btn active" data-tab="lessons">📚 7 Bước Học</button>
-        <button class="tab-btn" data-tab="ai">🧠 AI Gợi Ý</button>
-        <button class="tab-btn" data-tab="manual">🎮 Tự Xoay</button>
+        <button class="tab-btn active" data-tab="intro">🌱 Làm Quen</button>
+        <button class="tab-btn" data-tab="learn">📚 Tập Từng Bước</button>
+        <button class="tab-btn" data-tab="rescue">🛟 Phao Cứu Sinh</button>
       </div>
 
-      <div id="tab-lessons" class="tab-content">
-        <div class="card" style="margin-bottom:8px;">
+      <!-- TAB 1: LÀM QUEN CHO NGƯỜI CHƯA BIẾT GÌ -->
+      <div id="tab-intro" class="tab-content">
+        <div class="card">
+          <strong style="color:#38bdf8; font-size:14px;">🌱 Chào người mới! 3 điều cần biết trước khi xoay</strong>
+          <div class="intro-list">
+            <div><strong>1. Ô giữa (Tâm) không bao giờ chạy chỗ:</strong> Tâm màu nào thì sau này cả mặt đó sẽ thành màu đó.</div>
+            <div><strong>2. Đừng sợ làm rối màu:</strong> Mỗi khi thấy màu lẫn lộn, anh chỉ cần bấm nút <strong>↺ Xếp lại</strong> ở góc trên để khối trở về đẹp như mới.</div>
+            <div><strong>3. Kéo vùng trống để nhìn quanh:</strong> Anh thử kéo nhẹ khối Rubik trên màn hình để quan sát các mặt.</div>
+          </div>
+          <div class="color-chips">
+            <div class="chip"><span class="dot" style="background:#facc15;"></span>Mặt trên: <strong>Vàng</strong></div>
+            <div class="chip"><span class="dot" style="background:#ffffff;"></span>Mặt dưới: <strong>Trắng</strong></div>
+            <div class="chip"><span class="dot" style="background:#22c55e;"></span>Mặt trước: <strong>Xanh lá</strong></div>
+            <div class="chip"><span class="dot" style="background:#3b82f6;"></span>Mặt sau: <strong>Xanh dương</strong></div>
+            <div class="chip"><span class="dot" style="background:#ef4444;"></span>Mặt phải: <strong>Đỏ</strong></div>
+            <div class="chip"><span class="dot" style="background:#f97316;"></span>Mặt trái: <strong>Cam</strong></div>
+          </div>
+          <div class="row-btns" style="margin-top:10px;">
+            <button id="btnGoStep1" class="primary">Bắt đầu Bước 1: Hoa Cúc Trắng ›</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: TẬP TỪNG BƯỚC BẰNG LỜI NÓI ĐỜI THƯỜNG -->
+      <div id="tab-learn" class="tab-content" style="display:none;">
+        <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <strong id="lessonTitle" style="color:#38bdf8; font-size:13.5px;"></strong>
             <span id="lessonBadge" style="font-size:11px; color:#94a3b8;"></span>
           </div>
           <p id="lessonDesc" style="font-size:12px; color:#cbd5e1; margin-top:5px; line-height:1.45;"></p>
-          <div class="algo-box" id="lessonAlgo"></div>
-          <div class="goal-status" id="goalCheckBox">Mục tiêu bài học: Đang kiểm tra...</div>
+          <div class="plain-move-box" id="lessonPlainGuide"></div>
+          <div class="goal-status" id="goalCheckBox">Mục tiêu nhỏ: Đang kiểm tra...</div>
           <div class="rhythm-meta">
             <span id="rhythmProgress">Nhịp: 0 / 0</span>
             <span id="rhythmHint" style="color:#38bdf8;"></span>
           </div>
           <div class="row-btns">
-            <button id="btnDemoSetup" class="primary">🎯 Xếp thế cờ mẫu</button>
-            <button id="btnPlayStep" class="success">▶ Chạy từng nhịp</button>
+            <button id="btnDemoSetup" class="primary">🎯 Dựng mẫu để tập</button>
+            <button id="btnPlayStep" class="success">▶ Làm mẫu 1 nhịp</button>
           </div>
         </div>
         <div class="step-list" id="stepList"></div>
       </div>
 
-      <div id="tab-ai" class="tab-content" style="display:none;">
+      <!-- TAB 3: PHAO CỨU SINH KHI BỊ RỐI -->
+      <div id="tab-rescue" class="tab-content" style="display:none;">
         <div class="card">
-          <strong style="color:#38bdf8; font-size:13.5px;">🧠 Phân Tích & Giải Ngược Thông Minh</strong>
-          <p style="font-size:12px; color:#cbd5e1; margin:6px 0 9px; line-height:1.45;">
-            Khi bạn đã trộn khối Rubik và bị bí đường, Trợ lý AI sẽ tính toán chuỗi nước đi chuẩn đưa khối về trạng thái hoàn chỉnh.
+          <strong style="color:#38bdf8; font-size:14px;">🛟 Phao Cứu Sinh Khi Bị Rối Màu</strong>
+          <p style="font-size:12.5px; color:#cbd5e1; margin:6px 0 10px; line-height:1.45;">
+            Nếu anh bấm nhầm hoặc thấy khối bị rối, hãy dùng nút bên dưới để máy tự quay ngược về trạng thái đẹp hoàn chỉnh, hoặc bấm <strong>Trộn</strong> để thử sức.
           </p>
-          <div class="algo-box" id="aiQueueBox">Khối Rubik đã hoàn thành!</div>
+          <div class="plain-move-box" id="aiQueueBox">Khối Rubik đang gọn gàng, hoàn chỉnh!</div>
           <div class="row-btns">
-            <button id="btnAiHint" class="primary">💡 Gợi ý 1 bước tiếp</button>
-            <button id="btnAiAutoSolve" class="success">⚡ AI Tự giải toàn bộ</button>
+            <button id="btnAiHint" class="primary">💡 Lùi lại 1 bước</button>
+            <button id="btnAiAutoSolve" class="success">⚡ Tự giải gọn về chuẩn</button>
+            <button id="btnScramble" class="warn">🔀 Trộn thử</button>
           </div>
-        </div>
-      </div>
-
-      <div id="tab-manual" class="tab-content" style="display:none;">
-        <div class="card">
-          <div style="font-size:11.5px; color:#94a3b8; margin-bottom:8px;">
-            <strong>Quy ước quốc tế:</strong> R (Phải), L (Trái), U (Trên), D (Dưới), F (Trước), B (Sau). Dấu <strong>'</strong> là xoay ngược chiều kim đồng hồ.
-          </div>
-          <div class="move-grid" id="manualGrid"></div>
         </div>
       </div>
     </div>
@@ -321,7 +356,7 @@
   <script src="/components/sound-engine.js"></script>
 
   <script>
-    const CURRENT_VERSION = "1.0.5";
+    const CURRENT_VERSION = "1.1.0";
     let newWorker = null;
 
     if ('serviceWorker' in navigator) {
@@ -432,7 +467,6 @@
     dirLight.position.set(6, 10, 7);
     scene.add(dirLight);
 
-    // Mặt chuẩn: U (+Y) = Vàng, D (-Y) = Trắng, F (+Z) = Xanh lá, B (-Z) = Xanh dương, R (+X) = Đỏ, L (-X) = Cam
     const FACE_COLORS = {
       R: '#ef4444',
       L: '#f97316',
@@ -461,7 +495,6 @@
       Object.entries(FACE_COLORS).map(([k, v]) => [k, makeStickerTexture(v)])
     );
 
-    // Thứ tự mặt trên BoxGeometry: [+X (R), -X (L), +Y (U), -Y (D), +Z (F), -Z (B)]
     const NORMALS = [
       new THREE.Vector3(1, 0, 0),
       new THREE.Vector3(-1, 0, 0),
@@ -507,7 +540,6 @@
     }
     buildCube();
 
-    // Đọc màu sticker thực tế đang hướng về phía mặt thế giới (+X, -X, +Y, -Y, +Z, -Z)
     function getWorldFaceColor(cubie, worldDir) {
       let bestIdx = 0;
       let bestDot = -Infinity;
@@ -537,7 +569,6 @@
       );
     }
 
-    // Kiểm tra mục tiêu thực sự của từng bước trong lộ trình 7 bước LBL
     function evaluateLessonGoal(stepIdx) {
       const UP = new THREE.Vector3(0, 1, 0);
       const DN = new THREE.Vector3(0, -1, 0);
@@ -546,16 +577,9 @@
       const RT = new THREE.Vector3(1, 0, 0);
       const LT = new THREE.Vector3(-1, 0, 0);
 
-      // 4 viên cạnh trên mặt U (+Y): (0,1,1), (0,1,-1), (1,1,0), (-1,1,0)
-      const uEdges = [
-        findCubieAt(0, 1, 1),
-        findCubieAt(0, 1, -1),
-        findCubieAt(1, 1, 0),
-        findCubieAt(-1, 1, 0)
-      ];
+      const uEdges = [findCubieAt(0, 1, 1), findCubieAt(0, 1, -1), findCubieAt(1, 1, 0), findCubieAt(-1, 1, 0)];
       const whitePetalCount = uEdges.filter(c => c && getWorldFaceColor(c, UP) === 'D').length;
 
-      // 4 viên cạnh dưới mặt D (-Y): (0,-1,1), (0,-1,-1), (1,-1,0), (-1,-1,0)
       const dEdgesSpec = [
         { pos: [0, -1, 1], sideDir: FR, sideCol: 'F' },
         { pos: [0, -1, -1], sideDir: BK, sideCol: 'B' },
@@ -567,7 +591,6 @@
         return c && getWorldFaceColor(c, DN) === 'D' && getWorldFaceColor(c, s.sideDir) === s.sideCol;
       }).length;
 
-      // 4 viên góc tầng 1 (y = -1): (1,-1,1), (-1,-1,1), (1,-1,-1), (-1,-1,-1)
       const dCornersSpec = [
         { pos: [1, -1, 1], d1: FR, c1: 'F', d2: RT, c2: 'R' },
         { pos: [-1, -1, 1], d1: FR, c1: 'F', d2: LT, c2: 'L' },
@@ -576,13 +599,9 @@
       ];
       const layer1CornersSolved = dCornersSpec.filter(s => {
         const c = findCubieAt(s.pos[0], s.pos[1], s.pos[2]);
-        return c &&
-          getWorldFaceColor(c, DN) === 'D' &&
-          getWorldFaceColor(c, s.d1) === s.c1 &&
-          getWorldFaceColor(c, s.d2) === s.c2;
+        return c && getWorldFaceColor(c, DN) === 'D' && getWorldFaceColor(c, s.d1) === s.c1 && getWorldFaceColor(c, s.d2) === s.c2;
       }).length;
 
-      // 4 viên cạnh tầng 2 (y = 0): (1,0,1), (-1,0,1), (1,0,-1), (-1,0,-1)
       const midEdgesSpec = [
         { pos: [1, 0, 1], d1: FR, c1: 'F', d2: RT, c2: 'R' },
         { pos: [-1, 0, 1], d1: FR, c1: 'F', d2: LT, c2: 'L' },
@@ -591,60 +610,20 @@
       ];
       const layer2EdgesSolved = midEdgesSpec.filter(s => {
         const c = findCubieAt(s.pos[0], s.pos[1], s.pos[2]);
-        return c &&
-          getWorldFaceColor(c, s.d1) === s.c1 &&
-          getWorldFaceColor(c, s.d2) === s.c2;
+        return c && getWorldFaceColor(c, s.d1) === s.c1 && getWorldFaceColor(c, s.d2) === s.c2;
       }).length;
 
       const yellowTopEdges = uEdges.filter(c => c && getWorldFaceColor(c, UP) === 'U').length;
-      const uCorners = [
-        findCubieAt(1, 1, 1),
-        findCubieAt(-1, 1, 1),
-        findCubieAt(1, 1, -1),
-        findCubieAt(-1, 1, -1)
-      ];
+      const uCorners = [findCubieAt(1, 1, 1), findCubieAt(-1, 1, 1), findCubieAt(1, 1, -1), findCubieAt(-1, 1, -1)];
       const yellowTopCorners = uCorners.filter(c => c && getWorldFaceColor(c, UP) === 'U').length;
 
-      if (stepIdx === 0) {
-        return {
-          done: whitePetalCount === 4,
-          text: `Hoa cúc trắng trên mặt Vàng (U): ${whitePetalCount}/4 cánh trắng`
-        };
-      }
-      if (stepIdx === 1) {
-        return {
-          done: crossMatchedCount === 4,
-          text: `Chữ thập trắng đáy (D) khớp tâm bên: ${crossMatchedCount}/4 cạnh`
-        };
-      }
-      if (stepIdx === 2) {
-        return {
-          done: crossMatchedCount === 4 && layer1CornersSolved === 4,
-          text: `Tầng 1 hoàn chỉnh (chữ thập + góc): ${layer1CornersSolved}/4 góc khớp màu`
-        };
-      }
-      if (stepIdx === 3) {
-        return {
-          done: layer2EdgesSolved === 4,
-          text: `Cạnh tầng 2 vào đúng rãnh: ${layer2EdgesSolved}/4 cạnh giữa khớp màu`
-        };
-      }
-      if (stepIdx === 4) {
-        return {
-          done: yellowTopEdges === 4,
-          text: `Chữ thập vàng mặt trên (U): ${yellowTopEdges}/4 cạnh vàng hướng lên`
-        };
-      }
-      if (stepIdx === 5) {
-        return {
-          done: yellowTopCorners >= 3,
-          text: `Góc mặt trên (U) hướng vàng: ${yellowTopCorners}/4 góc vàng`
-        };
-      }
-      return {
-        done: isWholeCubeSolved(),
-        text: isWholeCubeSolved() ? 'Toàn bộ khối Rubik đã hoàn chỉnh ✓' : 'Đang lật góc & hoàn thiện toàn khối'
-      };
+      if (stepIdx === 0) return { done: whitePetalCount === 4, text: `Cánh trắng quanh tâm vàng trên đỉnh: ${whitePetalCount}/4 cánh` };
+      if (stepIdx === 1) return { done: crossMatchedCount === 4, text: `Chữ thập trắng đáy khớp màu cạnh bên: ${crossMatchedCount}/4 cạnh` };
+      if (stepIdx === 2) return { done: crossMatchedCount === 4 && layer1CornersSolved === 4, text: `Tầng 1 gọn đẹp: ${layer1CornersSolved}/4 góc khớp màu` };
+      if (stepIdx === 3) return { done: layer2EdgesSolved === 4, text: `Cạnh giữa tầng 2 khớp rãnh: ${layer2EdgesSolved}/4 cạnh` };
+      if (stepIdx === 4) return { done: yellowTopEdges === 4, text: `Chữ thập vàng trên đỉnh: ${yellowTopEdges}/4 cạnh vàng` };
+      if (stepIdx === 5) return { done: yellowTopCorners >= 3, text: `Góc vàng trên đỉnh: ${yellowTopCorners}/4 góc vàng` };
+      return { done: isWholeCubeSolved(), text: isWholeCubeSolved() ? 'Khối Rubik đã hoàn chỉnh đẹp mắt ✓' : 'Đang lật góc & hoàn thiện toàn khối' };
     }
 
     const ringGeo = new THREE.RingGeometry(1.45, 1.62, 36);
@@ -666,24 +645,24 @@
     }
 
     const MOVE_MAP = {
-      R:   { axis: 'x', val: 1,  dir: -1, text: 'Xoay mặt PHẢI (R) theo chiều kim đồng hồ' },
-      "R'": { axis: 'x', val: 1,  dir: 1,  text: "Xoay mặt PHẢI (R') ngược chiều kim đồng hồ" },
-      R2:  { axis: 'x', val: 1,  dir: -2, text: 'Xoay mặt PHẢI (R2) 180°' },
-      L:   { axis: 'x', val: -1, dir: 1,  text: 'Xoay mặt TRÁI (L) theo chiều kim đồng hồ' },
-      "L'": { axis: 'x', val: -1, dir: -1, text: "Xoay mặt TRÁI (L') ngược chiều kim đồng hồ" },
-      L2:  { axis: 'x', val: -1, dir: 2,  text: 'Xoay mặt TRÁI (L2) 180°' },
-      U:   { axis: 'y', val: 1,  dir: -1, text: 'Xoay tầng TRÊN (U) theo chiều kim đồng hồ' },
-      "U'": { axis: 'y', val: 1,  dir: 1,  text: "Xoay tầng TRÊN (U') ngược chiều kim đồng hồ" },
-      U2:  { axis: 'y', val: 1,  dir: -2, text: 'Xoay tầng TRÊN (U2) 180°' },
-      D:   { axis: 'y', val: -1, dir: 1,  text: 'Xoay tầng DƯỚI (D) theo chiều kim đồng hồ' },
-      "D'": { axis: 'y', val: -1, dir: -1, text: "Xoay tầng DƯỚI (D') ngược chiều kim đồng hồ" },
-      D2:  { axis: 'y', val: -1, dir: 2,  text: 'Xoay tầng DƯỚI (D2) 180°' },
-      F:   { axis: 'z', val: 1,  dir: -1, text: 'Xoay mặt TRƯỚC (F) theo chiều kim đồng hồ' },
-      "F'": { axis: 'z', val: 1,  dir: 1,  text: "Xoay mặt TRƯỚC (F') ngược chiều kim đồng hồ" },
-      F2:  { axis: 'z', val: 1,  dir: -2, text: 'Xoay mặt TRƯỚC (F2) 180°' },
-      B:   { axis: 'z', val: -1, dir: 1,  text: 'Xoay mặt SAU (B) theo chiều kim đồng hồ' },
-      "B'": { axis: 'z', val: -1, dir: -1, text: "Xoay mặt SAU (B') ngược chiều kim đồng hồ" },
-      B2:  { axis: 'z', val: -1, dir: 2,  text: 'Xoay mặt SAU (B2) 180°' }
+      R:   { axis: 'x', val: 1,  dir: -1, plain: 'Xoay mặt bên PHẢI lên trên (R)' },
+      "R'": { axis: 'x', val: 1,  dir: 1,  plain: "Xoay mặt bên PHẢI xuống dưới (R')" },
+      R2:  { axis: 'x', val: 1,  dir: -2, plain: 'Xoay mặt bên PHẢI nửa vòng 180° (R2)' },
+      L:   { axis: 'x', val: -1, dir: 1,  plain: 'Xoay mặt bên TRÁI xuống dưới (L)' },
+      "L'": { axis: 'x', val: -1, dir: -1, plain: "Xoay mặt bên TRÁI lên trên (L')" },
+      L2:  { axis: 'x', val: -1, dir: 2,  plain: 'Xoay mặt bên TRÁI nửa vòng 180° (L2)' },
+      U:   { axis: 'y', val: 1,  dir: -1, plain: 'Đẩy tầng TRÊN sang trái (U)' },
+      "U'": { axis: 'y', val: 1,  dir: 1,  plain: "Đẩy tầng TRÊN sang phải (U')" },
+      U2:  { axis: 'y', val: 1,  dir: -2, plain: 'Xoay tầng TRÊN nửa vòng 180° (U2)' },
+      D:   { axis: 'y', val: -1, dir: 1,  plain: 'Đẩy tầng DƯỚI sang phải (D)' },
+      "D'": { axis: 'y', val: -1, dir: -1, plain: "Đẩy tầng DƯỚI sang trái (D')" },
+      D2:  { axis: 'y', val: -1, dir: 2,  plain: 'Xoay tầng DƯỚI nửa vòng 180° (D2)' },
+      F:   { axis: 'z', val: 1,  dir: -1, plain: 'Xoay mặt TRƯỚC theo chiều kim đồng hồ (F)' },
+      "F'": { axis: 'z', val: 1,  dir: 1,  plain: "Xoay mặt TRƯỚC ngược chiều kim đồng hồ (F')" },
+      F2:  { axis: 'z', val: 1,  dir: -2, plain: 'Xoay mặt TRƯỚC nửa vòng 180° (F2)' },
+      B:   { axis: 'z', val: -1, dir: 1,  plain: 'Xoay mặt SAU theo chiều kim đồng hồ (B)' },
+      "B'": { axis: 'z', val: -1, dir: -1, plain: "Xoay mặt SAU ngược chiều kim đồng hồ (B')" },
+      B2:  { axis: 'z', val: -1, dir: 2,  plain: 'Xoay mặt SAU nửa vòng 180° (B2)' }
     };
 
     function invertMove(m) {
@@ -722,15 +701,15 @@
       const g = evaluateLessonGoal(currentLesson);
       const el = document.getElementById('goalCheckBox');
       el.innerHTML = g.done
-        ? `<span style="color:#4ade80; font-weight:700;">✓ Đạt mục tiêu:</span> ${g.text}`
-        : `<span style="color:#fbbf24; font-weight:700;">• Mục tiêu:</span> ${g.text}`;
+        ? `<span style="color:#4ade80; font-weight:700;">✓ Đã đạt ý nhỏ này:</span> ${g.text}`
+        : `<span style="color:#fbbf24; font-weight:700;">• Ý nhỏ cần làm:</span> ${g.text}`;
     }
 
     function updateHud() {
       document.getElementById('moveCount').textContent = userMoveHistory.length;
       const solved = isWholeCubeSolved();
       const statusEl = document.getElementById('cubeStatus');
-      statusEl.textContent = solved ? 'Đã hoàn thành ✓' : 'Đang luyện tập';
+      statusEl.textContent = solved ? 'Đã hoàn thành ✓' : 'Đang tập xoay';
       statusEl.style.color = solved ? '#4ade80' : '#fbbf24';
 
       if (solved && wasPracticing) {
@@ -741,11 +720,11 @@
       }
 
       const inv = [...userMoveHistory].reverse().map(invertMove);
-      document.getElementById('aiQueueBox').textContent = inv.length ? inv.join(' ') : 'Khối Rubik đã hoàn thành!';
+      document.getElementById('aiQueueBox').textContent = inv.length ? `Còn ${inv.length} bước để về chuẩn: ${inv.join(' ')}` : 'Khối Rubik đang gọn gàng, hoàn chỉnh!';
       refreshGoalBox();
     }
 
-    function queueMoves(moves, recordHistory = true, speed = 220, onDone = null) {
+    function queueMoves(moves, recordHistory = true, speed = 230, onDone = null) {
       const expanded = expandMoves(moves);
       if (expanded.length === 0) {
         if (onDone) onDone();
@@ -771,7 +750,7 @@
       isAnimating = true;
       highlightFace(item.move[0]);
       if (window.RubikSound) window.RubikSound.playTurn(item.move.endsWith("'"));
-      document.getElementById('coachMsg').innerHTML = `<strong>Nước đi ${item.move}:</strong> ${spec.text}`;
+      document.getElementById('coachMsg').innerHTML = `<strong>Thầy chỉ:</strong> ${spec.plain}`;
 
       const layer = cubies.filter(c => Math.round(c.position[spec.axis]) === spec.val);
       pivot.rotation.set(0, 0, 0);
@@ -817,41 +796,47 @@
       requestAnimationFrame(stepAnim);
     }
 
-    // 7 bước học LBL với công thức & thế cờ mẫu thực tế cho từng bước
     const LESSONS = [
       {
-        title: "Bước 1: Hoa Cúc Trắng (Daisy)",
-        desc: "Đưa các viên cạnh có mặt Trắng lên quanh tâm Vàng ở mặt trên (U).",
+        title: "Bước 1: Tạo Hoa Cúc Trắng trên đỉnh",
+        desc: "Mới bắt đầu chỉ cần đưa các ô cạnh màu Trắng lên quanh tâm Vàng trên đỉnh cho giống cánh hoa.",
+        plainSteps: ["Xoay mặt trước ngược chiều", "Đẩy tầng trên sang phải", "Xoay mặt phải lên trên", "Đẩy tầng trên sang trái"],
         algo: ["F'", "U'", "R", "U"]
       },
       {
-        title: "Bước 2: Chữ Thập Trắng (White Cross)",
-        desc: "Căn khớp màu cạnh bên rồi xoay 180° để hạ chữ thập Trắng xuống đáy (D).",
+        title: "Bước 2: Hạ Chữ Thập Trắng xuống đáy",
+        desc: "Khi cạnh Trắng đã khớp màu ô giữa mặt bên, ta xoay nửa vòng để hạ xuống mặt đáy.",
+        plainSteps: ["Mặt trước nửa vòng", "Mặt phải nửa vòng", "Mặt sau nửa vòng", "Mặt trái nửa vòng"],
         algo: ["F2", "R2", "B2", "L2"]
       },
       {
-        title: "Bước 3: Hoàn Thiện Tầng 1 (R U R' U')",
-        desc: "Dùng công thức Tay Phải (R U R' U') để lắp viên góc vào tầng 1.",
+        title: "Bước 3: Ghép góc tầng 1 gọn gàng",
+        desc: "Dùng 4 nhịp quen thuộc này để đưa viên góc vào đúng vị trí tầng dưới cùng.",
+        plainSteps: ["Mặt phải lên trên", "Tầng trên sang trái", "Mặt phải xuống dưới", "Tầng trên sang phải"],
         algo: ["R", "U", "R'", "U'"]
       },
       {
-        title: "Bước 4: Giải Tầng 2 (Cạnh Giữa)",
-        desc: "Thực hiện chuỗi đưa cạnh giữa vào đúng rãnh tầng 2.",
+        title: "Bước 4: Lắp cạnh giữa tầng 2",
+        desc: "Đưa các viên cạnh ở rãnh giữa vào đúng chỗ để tầng 1 và tầng 2 đều màu.",
+        plainSteps: ["Tầng trên sang trái", "Mặt phải lên trên", "Tầng trên sang phải", "Mặt phải xuống dưới", "Tầng trên sang phải", "Mặt trước ngược chiều", "Tầng trên sang trái", "Mặt trước xuôi chiều"],
         algo: ["U", "R", "U'", "R'", "U'", "F'", "U", "F"]
       },
       {
-        title: "Bước 5: Chữ Thập Vàng Mặt Trên",
-        desc: "Dùng công thức F R U R' U' F' để tạo chữ thập màu Vàng trên mặt U.",
+        title: "Bước 5: Tạo chữ thập Vàng trên đỉnh",
+        desc: "Tập trung làm các ô cạnh trên đỉnh có màu Vàng trước, chưa cần lo các góc.",
+        plainSteps: ["Mặt trước xuôi chiều", "Mặt phải lên trên", "Tầng trên sang trái", "Mặt phải xuống dưới", "Tầng trên sang phải", "Mặt trước ngược chiều"],
         algo: ["F", "R", "U", "R'", "U'", "F'"]
       },
       {
-        title: "Bước 6: Đưa Góc Vàng Về Đúng Vị Trí",
-        desc: "Thực hiện chuỗi U R U' L' U R' U' L để sắp xếp các góc tầng trên.",
+        title: "Bước 6: Sắp xếp các góc trên đỉnh",
+        desc: "Đưa các viên góc trên đỉnh về đúng vị trí quanh tâm của chúng.",
+        plainSteps: ["Tầng trên sang trái", "Mặt phải lên trên", "Tầng trên sang phải", "Mặt trái lên trên", "Tầng trên sang trái", "Mặt phải xuống dưới", "Tầng trên sang phải", "Mặt trái xuống dưới"],
         algo: ["U", "R", "U'", "L'", "U", "R'", "U'", "L"]
       },
       {
-        title: "Bước 7: Lật Góc Vàng Hoàn Tất",
-        desc: "Thực hiện chuỗi R' D' R D để lật góc Vàng và hoàn thiện khối Rubik.",
+        title: "Bước 7: Lật góc để hoàn tất cả khối",
+        desc: "Lật nốt các góc còn lại để cả 6 mặt Rubik đều đồng đều màu sắc.",
+        plainSteps: ["Mặt phải xuống dưới", "Tầng dưới sang trái", "Mặt phải lên trên", "Tầng dưới sang phải"],
         algo: ["R'", "D'", "R", "D"]
       }
     ];
@@ -859,14 +844,26 @@
     let currentLesson = 0;
     let demoStepIdx = 0;
 
+    function renderPlainGuide() {
+      const l = LESSONS[currentLesson];
+      const box = document.getElementById('lessonPlainGuide');
+      const items = l.plainSteps.map((txt, i) => {
+        const mark = i === demoStepIdx ? '👉 ' : (i < demoStepIdx ? '✓ ' : `${i + 1}. `);
+        const style = i === demoStepIdx ? 'color:#38bdf8; font-weight:700;' : (i < demoStepIdx ? 'color:#4ade80;' : 'color:#cbd5e1;');
+        return `<div style="${style}">${mark}${txt}</div>`;
+      }).join('');
+      box.innerHTML = `<strong>Cách làm từng nhịp:</strong>${items}`;
+    }
+
     function updateRhythmUi() {
       const seq = LESSONS[currentLesson].algo;
       document.getElementById('rhythmProgress').textContent = `Nhịp: ${demoStepIdx} / ${seq.length}`;
       if (demoStepIdx < seq.length) {
-        document.getElementById('rhythmHint').textContent = `Tiếp theo: ${seq[demoStepIdx]}`;
+        document.getElementById('rhythmHint').textContent = `Sắp làm: ${LESSONS[currentLesson].plainSteps[demoStepIdx]}`;
       } else {
-        document.getElementById('rhythmHint').textContent = `Đã hoàn tất chuỗi`;
+        document.getElementById('rhythmHint').textContent = `Đã xong chuỗi mẫu`;
       }
+      renderPlainGuide();
     }
 
     function renderLessons() {
@@ -875,7 +872,7 @@
       LESSONS.forEach((l, idx) => {
         const div = document.createElement('div');
         div.className = 'step-item' + (idx === currentLesson ? ' active' : '');
-        div.innerHTML = `<span>${l.title}</span><span style="color:#38bdf8;">Chọn ›</span>`;
+        div.innerHTML = `<span>${l.title}</span><span style="color:#38bdf8;">Tập ›</span>`;
         div.onclick = () => {
           if (window.RubikSound) window.RubikSound.playClick();
           selectLesson(idx);
@@ -891,12 +888,24 @@
       document.getElementById('lessonTitle').textContent = l.title;
       document.getElementById('lessonBadge').textContent = `${idx + 1} / ${LESSONS.length}`;
       document.getElementById('lessonDesc').textContent = l.desc;
-      document.getElementById('lessonAlgo').textContent = l.algo.join(' ');
       updateRhythmUi();
       refreshGoalBox();
       renderLessons();
     }
     selectLesson(0);
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+      document.getElementById('tab-' + tabName).style.display = 'block';
+      setTimeout(syncViewportSize, 50);
+    }
+
+    document.getElementById('btnGoStep1').onclick = () => {
+      if (window.RubikSound) window.RubikSound.playClick();
+      selectLesson(0);
+      switchTab('learn');
+    };
 
     btnDemoSetup.onclick = () => {
       if (window.RubikSound) window.RubikSound.playClick();
@@ -910,13 +919,13 @@
       updateRhythmUi();
       const l = LESSONS[currentLesson];
       const setupSeq = [...l.algo].reverse().map(invertMove);
-      queueMoves(setupSeq, true, 120, () => {
+      queueMoves(setupSeq, true, 125, () => {
         userMoveHistory = [];
         isSettingUpDemo = false;
         refreshActionLocks();
         updateHud();
         document.getElementById('coachMsg').innerHTML =
-          `<strong>Đã dựng thế cờ mẫu!</strong> Công thức giải: <code>${l.algo.join(' ')}</code>. Bấm <em>"Chạy từng nhịp"</em>.`;
+          `<strong>Đã dựng mẫu xong!</strong> Giờ anh bấm <em>"Làm mẫu 1 nhịp"</em> để xem từng động tác nhé.`;
       });
     };
 
@@ -928,13 +937,13 @@
         demoStepIdx = 0;
         updateRhythmUi();
         document.getElementById('coachMsg').innerHTML =
-          `<strong>Đã chạy hết chuỗi!</strong> Đặt lại nhịp về <code>0/${seq.length}</code> — bấm tiếp để chạy lại từ đầu hoặc bấm <em>"Xếp thế cờ mẫu"</em>.`;
+          `<strong>Đã xong 1 lượt!</strong> Nhịp đã về <code>0/${seq.length}</code> — bấm tiếp để tập lại từ đầu hoặc bấm <em>"Dựng mẫu để tập"</em>.`;
         return;
       }
       const m = seq[demoStepIdx];
       demoStepIdx++;
       updateRhythmUi();
-      queueMoves([m], true, 280);
+      queueMoves([m], true, 290);
     };
 
     document.getElementById('btnReset').onclick = () => {
@@ -949,13 +958,13 @@
       demoStepIdx = 0;
       updateRhythmUi();
       updateHud();
-      document.getElementById('coachMsg').innerHTML = `<strong>Đã xếp lại khối Rubik hoàn chỉnh!</strong>`;
+      document.getElementById('coachMsg').innerHTML = `<strong>Khối Rubik đã xếp lại gọn gàng!</strong> Anh có thể thoải mái quan sát hoặc tập tiếp.`;
     };
 
     document.getElementById('btnScramble').onclick = () => {
       const baseKeys = ['R', "R'", 'L', "L'", 'U', "U'", 'D', "D'", 'F', "F'", 'B', "B'"];
       const scr = [];
-      for (let i = 0; i < 14; i++) {
+      for (let i = 0; i < 12; i++) {
         let pick;
         do { pick = baseKeys[Math.floor(Math.random() * baseKeys.length)]; }
         while (scr.length && scr[scr.length - 1][0] === pick[0]);
@@ -963,13 +972,13 @@
       }
       demoStepIdx = 0;
       updateRhythmUi();
-      queueMoves(scr, true, 95);
+      queueMoves(scr, true, 100);
     };
 
     document.getElementById('btnAiHint').onclick = () => {
       if (!userMoveHistory.length) {
         if (window.RubikSound) window.RubikSound.playClick();
-        document.getElementById('coachMsg').innerHTML = `<strong>AI Gợi ý:</strong> Khối Rubik đang ở trạng thái chuẩn! Hãy bấm <em>Trộn</em> hoặc chọn một bài học.`;
+        document.getElementById('coachMsg').innerHTML = `<strong>Phao cứu sinh:</strong> Khối đang gọn đẹp rồi! Bấm <em>Trộn thử</em> nếu muốn tập lùi bước.`;
         return;
       }
       const nextMove = invertMove(userMoveHistory[userMoveHistory.length - 1]);
@@ -979,26 +988,14 @@
     document.getElementById('btnAiAutoSolve').onclick = () => {
       if (!userMoveHistory.length) return;
       const solution = [...userMoveHistory].reverse().map(invertMove);
-      queueMoves(solution, true, 160);
+      queueMoves(solution, true, 165);
     };
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.onclick = () => {
         if (window.RubikSound) window.RubikSound.playClick();
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
-        document.getElementById('tab-' + btn.dataset.tab).style.display = 'block';
-        setTimeout(syncViewportSize, 50);
+        switchTab(btn.dataset.tab);
       };
-    });
-
-    const manualGrid = document.getElementById('manualGrid');
-    ['R', "R'", 'L', "L'", 'U', "U'", 'D', "D'", 'F', "F'", 'B', "B'"].forEach(m => {
-      const b = document.createElement('button');
-      b.textContent = m;
-      b.onclick = () => queueMoves([m], true, 200);
-      manualGrid.appendChild(b);
     });
 
     function animate() {

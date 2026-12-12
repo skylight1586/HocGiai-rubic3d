@@ -1,5 +1,5 @@
 {
-  "version": "1.0.5",
+  "version": "1.1.0",
   "releaseDate": "2026-12-12",
-  "notes": "Nâng cấp logic 7 bước học chuẩn LBL với thế cờ mẫu & kiểm tra mục tiêu từng bước chính xác trên khối 3D."
+  "notes": "Giao diện tối giản cho người mới bắt đầu: thẻ Làm Quen mặt & tâm, hướng dẫn lời nói đời thường và nút Phao Cứu Sinh giải gọn về chuẩn."
 }
