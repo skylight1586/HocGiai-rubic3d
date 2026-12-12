@@ -1,5 +1,5 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.3",
   "releaseDate": "2026-12-12",
-  "notes": "Khắc phục vùng hiển thị Canvas 3D (overflow: hidden, z-index) và căn lại góc camera để khối Rubik không che khuất nút bấm."
+  "notes": "Khắc phục hoàn toàn tỷ lệ khung hình 3D chống méo khối, tách thành phần hỏi cài app lần đầu và bổ sung hiệu ứng âm thanh cơ học."
 }

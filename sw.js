@@ -1,8 +1,10 @@
-const CACHE_NAME = 'rubik-3d-coach-v1.0.2';
+const CACHE_NAME = 'rubik-3d-coach-v1.0.3';
 const CORE_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
+  '/components/install-prompt.js',
+  '/components/sound-engine.js',
   '/icons/icon-192.png',
   '/icons/icon-512.png'
 ];

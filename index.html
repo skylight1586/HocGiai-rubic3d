@@ -15,7 +15,7 @@
   <style>
     :root {
       --bg: #0f172a;
-      --panel: rgba(30, 41, 59, 0.92);
+      --panel: rgba(30, 41, 59, 0.94);
       --border: rgba(148, 163, 184, 0.22);
       --accent: #38bdf8;
       --accent2: #22c55e;
@@ -37,30 +37,31 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
+      padding: 9px 12px;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
       z-index: 20;
+      flex-shrink: 0;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 9px; }
     .brand-badge {
-      width: 34px; height: 34px; border-radius: 10px;
+      width: 32px; height: 32px; border-radius: 9px;
       background: linear-gradient(135deg, #38bdf8, #6366f1);
-      display: grid; place-items: center; font-weight: 800; font-size: 16px;
+      display: grid; place-items: center; font-weight: 800; font-size: 15px;
     }
-    .brand h1 { font-size: 15px; font-weight: 700; line-height: 1.2; }
-    .brand span { font-size: 11px; color: var(--muted); display: block; }
-    .header-actions { display: flex; gap: 6px; align-items: center; }
+    .brand h1 { font-size: 14.5px; font-weight: 700; line-height: 1.2; }
+    .brand span { font-size: 10.5px; color: var(--muted); display: block; }
+    .header-actions { display: flex; gap: 5px; align-items: center; }
     button {
       border: 1px solid var(--border);
-      background: rgba(51, 65, 85, 0.7);
+      background: rgba(51, 65, 85, 0.78);
       color: var(--text);
-      padding: 7px 11px;
-      border-radius: 10px;
+      padding: 6px 10px;
+      border-radius: 9px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.18s;
+      transition: 0.16s;
     }
     button:active { transform: scale(0.96); }
     button.primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf8; }
@@ -73,9 +74,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 9px 14px;
+      padding: 8px 12px;
       font-size: 12px;
       z-index: 30;
+      flex-shrink: 0;
     }
     .banner.show { display: flex; }
     #installBanner { background: linear-gradient(90deg, #0369a1, #1d4ed8); border-bottom: 1px solid #38bdf8; }
@@ -89,15 +91,18 @@
     }
 
     .workspace {
-      flex: 1;
+      flex: 1 1 auto;
       display: flex;
       flex-direction: column;
       position: relative;
       overflow: hidden;
+      min-height: 0;
     }
     @media (min-width: 900px) {
       .workspace { flex-direction: row; }
     }
+
+    /* KHÔNG ép width/height 100% bằng CSS lên <canvas> để tránh méo tỷ lệ 1:1 của khối Rubik */
     #canvasWrap {
       flex: 1 1 auto;
       position: relative;
@@ -109,9 +114,7 @@
     }
     #canvasWrap canvas {
       position: absolute;
-      inset: 0;
-      width: 100% !important;
-      height: 100% !important;
+      top: 0; left: 0;
       display: block;
       z-index: 1;
     }
@@ -126,12 +129,12 @@
       gap: 8px;
     }
     .hud-pill {
-      background: rgba(15, 23, 42, 0.82);
+      background: rgba(15, 23, 42, 0.84);
       backdrop-filter: blur(8px);
       border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 12px;
-      font-size: 12px;
+      padding: 7px 11px;
+      border-radius: 11px;
+      font-size: 11.5px;
       max-width: 72%;
       line-height: 1.4;
     }
@@ -142,12 +145,12 @@
       z-index: 15;
       background: #162033;
       border-top: 1px solid var(--border);
-      padding: 12px 14px 16px;
+      padding: 11px 13px 15px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       flex: 0 0 auto;
-      max-height: 52dvh;
+      max-height: 50dvh;
       overflow-y: auto;
     }
     @media (min-width: 900px) {
@@ -162,16 +165,16 @@
     .tab-btn.active { background: #0284c7; border-color: #38bdf8; }
 
     .card {
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.68);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px;
+      padding: 10px;
     }
     .step-list { display: flex; flex-direction: column; gap: 6px; }
     .step-item {
       display: flex; align-items: center; justify-content: space-between;
       padding: 8px 10px; border-radius: 9px;
-      background: rgba(30, 41, 59, 0.8);
+      background: rgba(30, 41, 59, 0.85);
       border: 1px solid transparent;
       cursor: pointer; font-size: 12.5px;
     }
@@ -180,7 +183,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       background: #020617;
       border: 1px solid #334155;
-      padding: 8px 10px;
+      padding: 7px 10px;
       border-radius: 8px;
       font-size: 14px;
       font-weight: 700;
@@ -197,19 +200,6 @@
     .move-grid button { padding: 8px 0; font-family: monospace; font-size: 13px; }
     .row-btns { display: flex; gap: 6px; flex-wrap: wrap; }
     .row-btns button { flex: 1; }
-
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      z-index: 1000; place-items: center; padding: 16px;
-    }
-    .modal-backdrop.show { display: grid; }
-    .modal-box {
-      background: #1e293b; border: 1px solid var(--accent);
-      border-radius: 16px; padding: 18px; max-width: 380px; width: 100%;
-      line-height: 1.55; font-size: 13.5px;
-    }
-    .modal-box h3 { color: var(--accent); margin-bottom: 8px; font-size: 16px; }
   </style>
 </head>
 <body>
@@ -218,10 +208,11 @@
       <div class="brand-badge">3D</div>
       <div>
         <h1>Rubik AI Coach</h1>
-        <span id="appVersionLabel">v1.0.2 • Trợ lý học Rubik 3x3</span>
+        <span id="appVersionLabel">v1.0.3 • Trợ lý học Rubik 3x3</span>
       </div>
     </div>
     <div class="header-actions">
+      <button id="btnSoundToggle" title="Bật/Tắt âm thanh">🔊</button>
       <button id="btnInstallHeader" class="primary" style="display:none;">📲 Cài App</button>
       <button id="btnScramble" class="warn">🔀 Trộn</button>
       <button id="btnReset">↺ Xếp lại</button>
@@ -229,7 +220,7 @@
   </header>
 
   <div id="installBanner" class="banner">
-    <div>📲 <strong>Cài Rubik AI Coach lên màn hình chính</strong> để luyện tập mượt mà như app gốc, dùng cả khi mất mạng!</div>
+    <div>📲 <strong>Cài Rubik AI Coach lên màn hình chính</strong> để dùng mượt mà như app gốc, hỗ trợ ngoại tuyến!</div>
     <div style="display:flex; gap:6px; flex-shrink:0;">
       <button id="btnInstallNow" class="success">Cài ngay</button>
       <button id="btnDismissInstall">Để sau</button>
@@ -240,7 +231,7 @@
     <div id="canvasWrap">
       <div id="hintHud">
         <div class="hud-pill" id="coachMsg">
-          <strong>Huấn luyện viên AI:</strong> Kéo nền trống để xoay góc nhìn 360°. Chọn một bài học bên dưới để bắt đầu!
+          <strong>Huấn luyện viên AI:</strong> Kéo nền trống để xoay góc nhìn 360°. Chọn bài học bên dưới để bắt đầu!
         </div>
         <div class="hud-pill" style="text-align:right;">
           <div>Số bước: <strong id="moveCount">0</strong></div>
@@ -259,10 +250,10 @@
       <div id="tab-lessons" class="tab-content">
         <div class="card" style="margin-bottom:8px;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong id="lessonTitle" style="color:#38bdf8; font-size:14px;">Bước 1: Hoa Cúc Trắng (Daisy)</strong>
+            <strong id="lessonTitle" style="color:#38bdf8; font-size:13.5px;">Bước 1: Hoa Cúc Trắng (Daisy)</strong>
             <span id="lessonBadge" style="font-size:11px; color:#94a3b8;">1 / 7</span>
           </div>
-          <p id="lessonDesc" style="font-size:12.5px; color:#cbd5e1; margin-top:6px; line-height:1.45;"></p>
+          <p id="lessonDesc" style="font-size:12px; color:#cbd5e1; margin-top:5px; line-height:1.45;"></p>
           <div class="algo-box" id="lessonAlgo"></div>
           <div class="row-btns">
             <button id="btnDemoSetup" class="primary">🎯 Xếp thế cờ mẫu</button>
@@ -274,8 +265,8 @@
 
       <div id="tab-ai" class="tab-content" style="display:none;">
         <div class="card">
-          <strong style="color:#38bdf8; font-size:14px;">🧠 Phân Tích & Giải Ngược Thông Minh</strong>
-          <p style="font-size:12.5px; color:#cbd5e1; margin:6px 0 10px; line-height:1.45;">
+          <strong style="color:#38bdf8; font-size:13.5px;">🧠 Phân Tích & Giải Ngược Thông Minh</strong>
+          <p style="font-size:12px; color:#cbd5e1; margin:6px 0 9px; line-height:1.45;">
             Khi bạn đã trộn khối Rubik và bị bí đường, Trợ lý AI sẽ tính toán chuỗi nước đi chuẩn đưa khối về trạng thái hoàn chỉnh.
           </p>
           <div class="algo-box" id="aiQueueBox">Khối Rubik đã hoàn thành!</div>
@@ -288,7 +279,7 @@
 
       <div id="tab-manual" class="tab-content" style="display:none;">
         <div class="card">
-          <div style="font-size:12px; color:#94a3b8; margin-bottom:8px;">
+          <div style="font-size:11.5px; color:#94a3b8; margin-bottom:8px;">
             <strong>Quy ước quốc tế:</strong> R (Phải), L (Trái), U (Trên), D (Dưới), F (Trước), B (Sau). Dấu <strong>'</strong> là xoay ngược chiều kim đồng hồ.
           </div>
           <div class="move-grid" id="manualGrid"></div>
@@ -305,69 +296,14 @@
     <button id="btnApplyUpdate" class="success" style="flex-shrink:0;">Cập nhật ngay</button>
   </div>
 
-  <div id="iosModal" class="modal-backdrop">
-    <div class="modal-box">
-      <h3>📲 Cài App trên iPhone / iPad</h3>
-      <p>1. Nhấn vào biểu tượng <strong>Chia sẻ (Share)</strong> ở thanh dưới cùng của trình duyệt Safari.</p>
-      <p style="margin:8px 0;">2. Kéo xuống và chọn <strong>"Thêm vào MH chính" (Add to Home Screen)</strong>.</p>
-      <p>3. Nhấn <strong>Thêm (Add)</strong> ở góc trên bên phải để hoàn tất.</p>
-      <button id="btnCloseIos" class="primary" style="width:100%; margin-top:12px;">Đã hiểu</button>
-    </div>
-  </div>
+  <!-- Nạp các thành phần độc lập: Hỏi cài app lần đầu & Bộ âm thanh cơ học -->
+  <script src="/components/install-prompt.js"></script>
+  <script src="/components/sound-engine.js"></script>
 
   <script>
-    // ================= 1. PWA INSTALL & AUTO-UPDATE SYSTEM =================
-    const CURRENT_VERSION = "1.0.2";
-    let deferredPrompt = null;
+    // ================= 1. SERVICE WORKER & AUTO-UPDATE =================
+    const CURRENT_VERSION = "1.0.3";
     let newWorker = null;
-
-    const installBanner = document.getElementById('installBanner');
-    const btnInstallHeader = document.getElementById('btnInstallHeader');
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-
-    if (!isStandalone) {
-      if (isIos) {
-        btnInstallHeader.style.display = 'inline-block';
-        if (!localStorage.getItem('rubik_ios_prompt_seen')) {
-          installBanner.classList.add('show');
-        }
-      }
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        btnInstallHeader.style.display = 'inline-block';
-        if (!localStorage.getItem('rubik_install_dismissed')) {
-          installBanner.classList.add('show');
-        }
-      });
-    }
-
-    async function triggerInstall() {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
-          installBanner.classList.remove('show');
-          btnInstallHeader.style.display = 'none';
-        }
-        deferredPrompt = null;
-      } else if (isIos) {
-        document.getElementById('iosModal').classList.add('show');
-      }
-    }
-
-    document.getElementById('btnInstallNow').onclick = triggerInstall;
-    btnInstallHeader.onclick = triggerInstall;
-    document.getElementById('btnDismissInstall').onclick = () => {
-      installBanner.classList.remove('show');
-      localStorage.setItem('rubik_install_dismissed', '1');
-      localStorage.setItem('rubik_ios_prompt_seen', '1');
-    };
-    document.getElementById('btnCloseIos').onclick = () => {
-      document.getElementById('iosModal').classList.remove('show');
-      localStorage.setItem('rubik_ios_prompt_seen', '1');
-    };
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', async () => {
@@ -416,6 +352,7 @@
     }
 
     document.getElementById('btnApplyUpdate').onclick = async () => {
+      if (window.RubikSound) window.RubikSound.playClick();
       if (newWorker) {
         newWorker.postMessage({ type: 'SKIP_WAITING' });
       } else {
@@ -427,26 +364,55 @@
       }
     };
 
-    // ================= 2. REAL 3D RUBIK ENGINE (EXACT STICKER + QUATERNION) =================
+    // Nút bật/tắt âm thanh trên thanh tiêu đề
+    const btnSoundToggle = document.getElementById('btnSoundToggle');
+    function refreshSoundIcon() {
+      if (!window.RubikSound) return;
+      btnSoundToggle.textContent = window.RubikSound.isMuted() ? '🔇' : '🔊';
+    }
+    refreshSoundIcon();
+    btnSoundToggle.onclick = () => {
+      if (window.RubikSound) {
+        window.RubikSound.toggleMute();
+        refreshSoundIcon();
+      }
+    };
+
+    // ================= 2. 3D RUBIK ENGINE (ASPECT-LOCKED + QUATERNION) =================
     const wrap = document.getElementById('canvasWrap');
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(40, Math.max(1, wrap.clientWidth) / Math.max(1, wrap.clientHeight), 0.1, 100);
-    camera.position.set(5.4, 4.9, 6.1);
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+    camera.position.set(5.5, 4.9, 6.2);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(Math.max(1, wrap.clientWidth), Math.max(1, wrap.clientHeight));
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     wrap.appendChild(renderer.domElement);
 
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, 0.25, 0);
+    controls.target.set(0, 0.18, 0);
     controls.enableDamping = true;
     controls.enablePan = false;
     controls.minDistance = 5.2;
     controls.maxDistance = 13;
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.6);
+    // Đồng bộ kích thước thật của Renderer & Camera mỗi khi khung #canvasWrap thay đổi kích thước
+    function syncViewportSize() {
+      const rect = wrap.getBoundingClientRect();
+      const w = Math.max(1, Math.floor(rect.width));
+      const h = Math.max(1, Math.floor(rect.height));
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, true);
+    }
+    syncViewportSize();
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => syncViewportSize()).observe(wrap);
+    }
+    window.addEventListener('resize', syncViewportSize);
+    window.addEventListener('orientationchange', () => setTimeout(syncViewportSize, 150));
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.88));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.58);
     dirLight.position.set(6, 10, 7);
     scene.add(dirLight);
 
@@ -505,7 +471,6 @@
             mesh.quaternion.identity();
             mesh.userData.homePos = new THREE.Vector3(x, y, z);
             mesh.userData.homeQuat = new THREE.Quaternion();
-            mesh.userData.faceCodes = faceCodes; // [+X, -X, +Y, -Y, +Z, -Z]
             scene.add(mesh);
             cubies.push(mesh);
           }
@@ -532,13 +497,6 @@
       setTimeout(() => { ringMat.opacity = 0; }, 1100);
     }
 
-    // Quy ước xoay chuẩn: nhìn thẳng vào từng mặt, xoay thuận/ngược chiều kim đồng hồ
-    // R (+X nhìn từ +X): thuận kim đồng hồ là quay quanh +X góc -pi/2
-    // L (-X nhìn từ -X): thuận kim đồng hồ là quay quanh +X góc +pi/2
-    // U (+Y nhìn từ +Y): thuận kim đồng hồ là quay quanh +Y góc -pi/2
-    // D (-Y nhìn từ -Y): thuận kim đồng hồ là quay quanh +Y góc +pi/2
-    // F (+Z nhìn từ +Z): thuận kim đồng hồ là quay quanh +Z góc -pi/2
-    // B (-Z nhìn từ -Z): thuận kim đồng hồ là quay quanh +Z góc +pi/2
     const MOVE_MAP = {
       R:   { axis: 'x', val: 1,  dir: -1, text: 'Xoay mặt PHẢI (R) theo chiều kim đồng hồ' },
       "R'": { axis: 'x', val: 1,  dir: 1,  text: "Xoay mặt PHẢI (R') ngược chiều kim đồng hồ" },
@@ -546,10 +504,10 @@
       L:   { axis: 'x', val: -1, dir: 1,  text: 'Xoay mặt TRÁI (L) theo chiều kim đồng hồ' },
       "L'": { axis: 'x', val: -1, dir: -1, text: "Xoay mặt TRÁI (L') ngược chiều kim đồng hồ" },
       L2:  { axis: 'x', val: -1, dir: 2,  text: 'Xoay mặt TRÁI (L2) 180°' },
-      U:   { axis: 'y', val: 1,  dir: -1, text: 'Xoay tầng TRÊN (U) theo chiều kim đồng hồ (sang trái khi nhìn mặt trên)' },
-      "U'": { axis: 'y', val: 1,  dir: 1,  text: "Xoay tầng TRÊN (U') ngược chiều kim đồng hồ (sang phải)" },
+      U:   { axis: 'y', val: 1,  dir: -1, text: 'Xoay tầng TRÊN (U) theo chiều kim đồng hồ' },
+      "U'": { axis: 'y', val: 1,  dir: 1,  text: "Xoay tầng TRÊN (U') ngược chiều kim đồng hồ" },
       U2:  { axis: 'y', val: 1,  dir: -2, text: 'Xoay tầng TRÊN (U2) 180°' },
-      D:   { axis: 'y', val: -1, dir: 1,  text: 'Xoay tầng DƯỚI (D) theo chiều kim đồng hồ (nhìn từ dưới lên)' },
+      D:   { axis: 'y', val: -1, dir: 1,  text: 'Xoay tầng DƯỚI (D) theo chiều kim đồng hồ' },
       "D'": { axis: 'y', val: -1, dir: -1, text: "Xoay tầng DƯỚI (D') ngược chiều kim đồng hồ" },
       D2:  { axis: 'y', val: -1, dir: 2,  text: 'Xoay tầng DƯỚI (D2) 180°' },
       F:   { axis: 'z', val: 1,  dir: -1, text: 'Xoay mặt TRƯỚC (F) theo chiều kim đồng hồ' },
@@ -578,10 +536,10 @@
       return out;
     }
 
-    // Lịch sử các nước đi do người dùng/AI thực hiện trên khối hiện tại
     let userMoveHistory = [];
     let isAnimating = false;
     let moveQueue = [];
+    let wasPracticing = false;
 
     function updateHud() {
       document.getElementById('moveCount').textContent = userMoveHistory.length;
@@ -592,6 +550,13 @@
       const statusEl = document.getElementById('cubeStatus');
       statusEl.textContent = solved ? 'Đã hoàn thành ✓' : 'Đang luyện tập';
       statusEl.style.color = solved ? '#4ade80' : '#fbbf24';
+
+      if (solved && wasPracticing) {
+        wasPracticing = false;
+        if (window.RubikSound) window.RubikSound.playSolvedFanfare();
+      } else if (!solved) {
+        wasPracticing = true;
+      }
 
       const inv = [...userMoveHistory].reverse().map(invertMove);
       document.getElementById('aiQueueBox').textContent = inv.length ? inv.join(' ') : 'Khối Rubik đã hoàn thành!';
@@ -622,6 +587,7 @@
       const spec = MOVE_MAP[item.move];
       isAnimating = true;
       highlightFace(item.move[0]);
+      if (window.RubikSound) window.RubikSound.playTurn(item.move.endsWith("'"));
       document.getElementById('coachMsg').innerHTML = `<strong>Nước đi ${item.move}:</strong> ${spec.text}`;
 
       const layer = cubies.filter(c => Math.round(c.position[spec.axis]) === spec.val);
@@ -645,7 +611,6 @@
           layer.forEach(c => {
             scene.attach(c);
             c.position.set(Math.round(c.position.x), Math.round(c.position.y), Math.round(c.position.z));
-            // Làm tròn góc xoay về bội số 90 độ để tránh trôi số thực
             const e = new THREE.Euler().setFromQuaternion(c.quaternion, 'XYZ');
             const q90 = Math.PI / 2;
             e.x = Math.round(e.x / q90) * q90;
@@ -669,13 +634,11 @@
       requestAnimationFrame(stepAnim);
     }
 
-    // ================= 3. LỘ TRÌNH 7 BƯỚC LBL (THẾ CỜ MẪU & CÔNG THỨC KHỚP NHAU) =================
-    // Mỗi bài học: áp dụng inverse của `algo` lên khối đã giải để tạo thế cờ mẫu,
-    // khi chạy đúng chuỗi `algo` thì khối sẽ tiến tới đúng trạng thái mục tiêu của bài đó!
+    // ================= 3. LỘ TRÌNH 7 BƯỚC LBL =================
     const LESSONS = [
       {
         title: "Bước 1: Hoa Cúc Trắng (Daisy)",
-        desc: "Đưa các viên cạnh có mặt Trắng lên xung quanh tâm Vàng ở mặt trên (U). Bấm 'Xếp thế cờ mẫu' rồi 'Chạy từng nhịp' để xem cách đưa cạnh Trắng lên U.",
+        desc: "Đưa 4 viên cạnh có mặt Trắng lên xung quanh tâm Vàng ở mặt trên (U). Bấm 'Xếp thế cờ mẫu' rồi 'Chạy từng nhịp' để thực hành.",
         algo: ["F'", "U'", "R", "U"]
       },
       {
@@ -720,7 +683,10 @@
         const div = document.createElement('div');
         div.className = 'step-item' + (idx === currentLesson ? ' active' : '');
         div.innerHTML = `<span>${l.title}</span><span style="color:#38bdf8;">Chọn ›</span>`;
-        div.onclick = () => selectLesson(idx);
+        div.onclick = () => {
+          if (window.RubikSound) window.RubikSound.playClick();
+          selectLesson(idx);
+        };
         list.appendChild(div);
       });
     }
@@ -738,16 +704,15 @@
     selectLesson(0);
 
     document.getElementById('btnDemoSetup').onclick = () => {
+      if (window.RubikSound) window.RubikSound.playClick();
       moveQueue = [];
       isAnimating = false;
       buildCube();
       userMoveHistory = [];
       demoStepIdx = 0;
       const l = LESSONS[currentLesson];
-      // Đảo ngược chuỗi algo để tạo thế cờ mẫu đúng với công thức của bài
       const setupSeq = [...l.algo].reverse().map(invertMove);
       queueMoves(setupSeq, true, 120, () => {
-        // Không tính các nước dựng thế cờ mẫu vào lịch sử giải của người dùng
         userMoveHistory = [];
         updateHud();
         document.getElementById('coachMsg').innerHTML =
@@ -758,6 +723,7 @@
     document.getElementById('btnPlayStep').onclick = () => {
       const seq = LESSONS[currentLesson].algo;
       if (demoStepIdx >= seq.length) {
+        if (window.RubikSound) window.RubikSound.playClick();
         document.getElementById('coachMsg').innerHTML =
           `<strong>Đã chạy hết chuỗi của bài này!</strong> Bấm <em>"Xếp thế cờ mẫu"</em> để tập lại từ đầu.`;
         return;
@@ -769,8 +735,10 @@
 
     // ================= 4. CONTROLS & AI ASSISTANT =================
     document.getElementById('btnReset').onclick = () => {
+      if (window.RubikSound) window.RubikSound.playClick();
       moveQueue = [];
       isAnimating = false;
+      wasPracticing = false;
       buildCube();
       userMoveHistory = [];
       demoStepIdx = 0;
@@ -792,6 +760,7 @@
 
     document.getElementById('btnAiHint').onclick = () => {
       if (!userMoveHistory.length) {
+        if (window.RubikSound) window.RubikSound.playClick();
         document.getElementById('coachMsg').innerHTML = `<strong>AI Gợi ý:</strong> Khối Rubik đang ở trạng thái chuẩn! Hãy bấm <em>Trộn</em> hoặc chọn một bài học.`;
         return;
       }
@@ -807,10 +776,12 @@
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.onclick = () => {
+        if (window.RubikSound) window.RubikSound.playClick();
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
         document.getElementById('tab-' + btn.dataset.tab).style.display = 'block';
+        setTimeout(syncViewportSize, 50);
       };
     });
 
@@ -820,14 +791,6 @@
       b.textContent = m;
       b.onclick = () => queueMoves([m], true, 200);
       manualGrid.appendChild(b);
-    });
-
-    window.addEventListener('resize', () => {
-      const w = Math.max(1, wrap.clientWidth);
-      const h = Math.max(1, wrap.clientHeight);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
     });
 
     function animate() {
