@@ -1,7 +1,3 @@
-/**
- * Thành phần chuyên biệt: Hỏi cài đặt ứng dụng (PWA Install Prompt) ngay lần mở đầu tiên
- * Hỗ trợ đầy đủ: Android Chrome, Windows/macOS Edge/Chrome (1-chạm) và iPhone/iPad Safari (hướng dẫn trực quan)
- */
 (function () {
   const STORAGE_KEY_FIRST_SEEN = 'rubik_pwa_first_visit_prompted_v1';
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -9,7 +5,6 @@
 
   let deferredPrompt = null;
 
-  // Inject CSS cho hộp thoại mời cài đặt lần đầu
   const style = document.createElement('style');
   style.textContent = `
     .pwa-first-overlay {
@@ -59,7 +54,6 @@
   `;
   document.head.appendChild(style);
 
-  // Tạo DOM hộp thoại mời cài đặt lần đầu
   const overlay = document.createElement('div');
   overlay.className = 'pwa-first-overlay';
   overlay.id = 'pwaFirstVisitModal';
@@ -123,7 +117,6 @@
     if (topBanner && !localStorage.getItem('rubik_install_dismissed')) {
       topBanner.classList.add('show');
     }
-    // Tự động bật hộp thoại mời cài đặt ngay lần đầu mở web
     setTimeout(showFirstVisitDialog, 900);
   });
 

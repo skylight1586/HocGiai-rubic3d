@@ -1,7 +1,3 @@
-/**
- * Bộ tổng hợp âm thanh cơ học Rubik 3D bằng Web Audio API (không cần tải file MP3 ngoài, chạy offline 100%)
- * Tạo tiếng xoay khớp nhựa (click/clack), tiếng xáo trộn (scramble), tiếng bấm nút và giai điệu hoàn thành!
- */
 window.RubikSound = (function () {
   let ctx = null;
   let muted = localStorage.getItem('rubik_sound_muted') === '1';
@@ -17,14 +13,12 @@ window.RubikSound = (function () {
     return ctx;
   }
 
-  // Tiếng xoay tầng Rubik cơ học (tiếng trượt + tiếng khớp "tách" cuối nhịp)
   function playTurn(isPrime = false) {
     if (muted) return;
     const ac = ensureCtx();
     if (!ac) return;
     const now = ac.currentTime;
 
-    // 1. Tiếng ma sát trượt nhẹ của các viên nhựa
     const osc = ac.createOscillator();
     const gain = ac.createGain();
     osc.type = 'triangle';
@@ -41,7 +35,6 @@ window.RubikSound = (function () {
     osc.start(now);
     osc.stop(now + 0.12);
 
-    // 2. Tiếng "tách" khớp bi nam châm (magnet snap) ở cuối lượt xoay
     const snap = ac.createOscillator();
     const snapGain = ac.createGain();
     snap.type = 'sine';
@@ -58,7 +51,6 @@ window.RubikSound = (function () {
     snap.stop(now + 0.16);
   }
 
-  // Tiếng bấm nút UI nhẹ nhàng
   function playClick() {
     if (muted) return;
     const ac = ensureCtx();
@@ -77,12 +69,11 @@ window.RubikSound = (function () {
     osc.stop(now + 0.055);
   }
 
-  // Giai điệu chúc mừng khi giải xong khối Rubik
   function playSolvedFanfare() {
     if (muted) return;
     const ac = ensureCtx();
     if (!ac) return;
-    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 - E5 - G5 - C6
+    const notes = [523.25, 659.25, 783.99, 1046.5];
     notes.forEach((freq, i) => {
       const start = ac.currentTime + i * 0.09;
       const osc = ac.createOscillator();
